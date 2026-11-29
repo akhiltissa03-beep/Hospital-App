@@ -24,9 +24,8 @@ import FacilityCard from "./src/components/FacilityCard";
 import FilterDrawer from "./src/components/FilterDrawer";
 import { Ionicons, MaterialCommunityIcons, ResourceIcon } from "./src/icons";
 import LocationPrompt from "./src/components/LocationPrompt";
-import ServerAddress from "./src/components/ServerAddress";
 import SettingsScreen from "./src/components/SettingsScreen";
-import { POLL_MS, getApiUrl, initApiUrl } from "./src/config";
+import { POLL_MS } from "./src/config";
 import { ThemeProvider, useTheme } from "./src/theme";
 import { RESOURCE_KEY } from "./src/labels";
 import { type Facility, type ResourceType } from "./src/types";
@@ -65,7 +64,6 @@ function Dashboard() {
   const [query, setQuery] = useState("");
   const loadedRef = useRef(0);
   const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
@@ -98,9 +96,8 @@ function Dashboard() {
         }
         if (json.summary) setCounts(json.summary);
         setNow(Date.now());
-        setError("");
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Could not load data");
+      } catch {
+        // Keep the last displayed data visible when an auto-refresh fails.
       } finally {
         setLoaded(true);
       }
@@ -363,21 +360,6 @@ function Dashboard() {
 
       {summary ? <Text style={[s.note, { color: t.muted }]}>{tr("showing")}: {summary}</Text> : null}
 
-      {error ? (
-        <View style={[s.err, { backgroundColor: t.dangerSoft }]}>
-          <Text style={{ color: t.danger, fontWeight: "700" }}>{tr("serverError")}</Text>
-          <Text style={{ color: t.danger, marginTop: 4, fontSize: 12 }}>
-            {error}. Trying {getApiUrl()}
-          </Text>
-          <Text style={{ color: t.text, marginTop: 10, fontSize: 13, fontWeight: "700" }}>Fix it here</Text>
-          <Text style={{ color: t.muted, fontSize: 12, lineHeight: 17 }}>
-            Tap the box, paste the address of the LifeLine website, press Test, then Save.
-          </Text>
-          <View style={{ marginHorizontal: -14, marginBottom: -14 }}>
-            <ServerAddress onChanged={() => load(false)} />
-          </View>
-        </View>
-      ) : null}
     </View>
   );
 
@@ -412,7 +394,7 @@ function Dashboard() {
           </View>
         )}
         ListEmptyComponent={
-          loaded && !error ? (
+          loaded ? (
             <View style={s.empty}>
               <Text style={{ fontSize: 32 }}>🔍</Text>
               <Text style={{ color: t.text, fontWeight: "700", marginTop: 6 }}>{tr("noFacilities")}</Text>
@@ -449,13 +431,6 @@ function Dashboard() {
 }
 
 export default function App() {
-  // Wait for a server address saved in Settings, so the first request already goes to the right place
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    initApiUrl().finally(() => setReady(true));
-  }, []);
-  if (!ready) return null;
-
   return (
     <ErrorBoundary>
       <SafeAreaProvider>
@@ -505,7 +480,6 @@ const s = StyleSheet.create({
   enableText: { fontSize: 12, fontWeight: "600" },
 
   note: { fontSize: 12 },
-  err: { padding: 12, borderRadius: 12 },
   empty: { alignItems: "center", padding: 32 },
   footer: { fontSize: 12, textAlign: "center", paddingHorizontal: 24, marginTop: 8 },
 });

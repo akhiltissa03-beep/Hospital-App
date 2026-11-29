@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { defaultApiUrl, getApiUrl, normalizeApiUrl, saveApiUrl } from "../config";
+import { getApiUrl } from "../config";
 import { useTheme } from "../theme";
 
 /**
@@ -30,7 +30,7 @@ export default function ServerAddress({ onChanged }: { onChanged: () => void }) 
   };
 
   const test = async () => {
-    const n = normalizeApiUrl(value) ?? (value.trim() ? null : defaultApiUrl());
+    const n = value.trim() || null;
     if (!n) return setMsg({ ok: false, text: "That is not a valid address. Example: https://your-server" });
     setBusy(true);
     setMsg(null);
@@ -40,22 +40,19 @@ export default function ServerAddress({ onChanged }: { onChanged: () => void }) 
   };
 
   const save = async () => {
-    const n = await saveApiUrl(value);
-    if (!n) return setMsg({ ok: false, text: "That is not a valid address. Example: https://your-server" });
-    setValue(n);
-    setMsg({ ok: true, text: "Saved. Loading the hospitals again…" });
-    onChanged();
+    setMsg({ ok: false, text: "This build uses the EXPO_PUBLIC_API_URL configured when it was created." });
   };
 
   const reset = async () => {
-    const n = await saveApiUrl("");
-    setValue(n ?? defaultApiUrl());
-    setMsg({ ok: true, text: "Back to the address that came with the app." });
-    onChanged();
+    setValue(getApiUrl());
+    setMsg({ ok: true, text: "Showing the address configured for this build." });
   };
 
   return (
     <View style={{ padding: 14, gap: 10 }}>
+      <Text style={{ color: t.text, fontSize: 12, lineHeight: 17, fontWeight: "700" }}>
+        Backend currently: {getApiUrl() || "Not set"}
+      </Text>
       <Text style={{ color: t.muted, fontSize: 12, lineHeight: 17 }}>
         Address of the LifeLine server (backend), for example https://your-server, or the address of your computer on the same Wi-Fi.
       </Text>

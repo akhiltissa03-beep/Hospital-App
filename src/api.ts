@@ -1,4 +1,4 @@
-import { adoptApiUrl, fallbackApiUrls, getApiUrl } from "./config";
+import { getApiUrl } from "./config";
 import type { Facility, ResourceType } from "./types";
 
 export interface AvailabilityQuery {
@@ -51,7 +51,9 @@ export async function fetchAvailability(q: AvailabilityQuery): Promise<Availabil
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), ms);
     try {
-      const res = await fetch(`${base}/api/availability?${p}`, { signal: ctrl.signal });
+      const requestUrl = `${base}/api/availability?${p}`;
+      console.log("LifeLine API:", requestUrl);
+      const res = await fetch(requestUrl, { signal: ctrl.signal });
       if (!res.ok) throw new Error(`Server returned ${res.status}`);
       return await res.json();
     } finally {
@@ -59,24 +61,6 @@ export async function fetchAvailability(q: AvailabilityQuery): Promise<Availabil
     }
   };
 
-  const others = fallbackApiUrls();
-  try {
-    // An https address is a hosted server: on a free plan it may need up to a minute to wake up after being idle.
-    const url = getApiUrl();
-    if (!url) throw new Error("The server address is not set. Set EXPO_PUBLIC_API_URL in .env, or type it in Settings > Server address");
-    return await ask(url, url.startsWith("https:") ? 60_000 : others.length ? 10_000 : 20_000);
-  } catch (e) {
-    // The saved or built-in address does not answer (for example the computer got a new Wi-Fi address).
-    // Try the likely alternatives; if one works, keep using it.
-    for (const alt of others) {
-      try {
-        const page = await ask(alt, 6_000);
-        await adoptApiUrl(alt);
-        return page;
-      } catch {
-        // try the next one
-      }
-    }
-    throw e;
-  }
+  const url = getApiUrl();
+  return await ask(url, url.startsWith("https:") ? 60_000 : 20_000);
 }

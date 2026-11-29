@@ -49,8 +49,9 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "93678709-5daa-4ff2-8ceb-0064ed513eef"
+        "projectId": "1acbdb80-9e0b-40a1-9188-6d40bd6a0bcc"
       }
-    }
+    },
+    "owner": "rupeshbisen"
   }
 }
