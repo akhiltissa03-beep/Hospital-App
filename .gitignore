@@ -3,8 +3,21 @@ node_modules/
 
 # Expo
 .expo/
+.expo-shared/
 dist/
 web-build/
+build/
+
+# generated native projects
+android/
+ios/
+
+# Metro and package caches
+.cache/
+.metro-cache/
+.parcel-cache/
+tmp/
+temp/
 
 # native
 *.jks
@@ -13,6 +26,9 @@ web-build/
 *.p12
 *.key
 *.mobileprovision
+*.aab
+*.apk
+*.ipa
 
 # local environment files
 .env
