@@ -31,8 +31,12 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "build:apk": "npx eas-cli@latest build --platform android --profile preview",
-    "build:aab": "npx eas-cli@latest build --platform android --profile production"
+    "check:env": "node --env-file=.env scripts/check-env.js",
+    "build:apk": "npm run check:env && npx eas-cli@latest build --platform android --profile preview",
+    "build:ios-preview": "npm run check:env && npx eas-cli@latest build --platform ios --profile preview",
+    "build:preview": "npm run check:env && npx eas-cli@latest build --platform all --profile preview",
+    "build:aab": "npm run check:env && npx eas-cli@latest build --platform android --profile production",
+    "build:ipa": "npm run check:env && npx eas-cli@latest build --platform ios --profile production"
   },
   "private": true
 }
